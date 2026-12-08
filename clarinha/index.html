@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Minha Claro · App completo + Clarinha (modo simplificado) · v13</title>
+<title>Minha Claro · App completo + Clarinha (modo simplificado) · v14</title>
 <style>
 :root{
   --red:#DA291C; --red-d:#B71F14; --red-50:#FDF1F0; --red-100:#FBE1DE;
@@ -259,7 +259,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ctxc .bar{height:.35em;margin:.4em 0 0}
 .listen{width:100%;text-align:left;display:none;animation:fade .4s ease}
 .trans{min-height:1.6em;text-align:center;font-size:1.15em;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:.2em 0 1em}
-.trans:empty::before{content:"…";color:#c3c3c9}
+.trans:empty::before{content:"Sua fala aparecerá aqui";color:#777780;font-size:.82em;font-weight:400}
 .scen-t{font-size:.72em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 .3em;display:flex;align-items:center;gap:.4em}
 .scen{display:flex;align-items:center;gap:.6em;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:.9em;padding:.65em .85em;margin-top:.4em;font-size:.9em}
 .scen:hover{border-color:var(--red)}
@@ -794,7 +794,7 @@ button{font:inherit;color:inherit;cursor:pointer}
             <div class="flt" role="group" aria-labelledby="fltl" id="flt">
               <button type="button" data-act="cflt" data-g="cel" aria-pressed="false">Meu Celular</button>
               <button type="button" data-act="cflt" data-g="multi" aria-pressed="false">Meu Multi</button>
-              <button type="button" data-act="cflt" data-g="res" aria-pressed="false">Meu Residencial</button>
+              <button type="button" data-act="cflt" data-g="res" aria-pressed="false">Minha casa</button>
             </div>
             <div id="clist"></div>
           </div>
@@ -1013,7 +1013,7 @@ var GROUPS=[
  {g:'multi',title:'Meu Multi',ic:'globe',k:'040/053055569',items:[
    {id:'m',rl:'Titular',nm:'(61) 9****-1234',ad:'SQN 210, Asa Norte, Brasília',pl:'Multi | Plano Pós pago'},
    {id:'r1',rl:'Internet residencial',nm:'Claro Fibra 500 Mega',ad:'SQN 210, Asa Norte, Brasília',pl:'Multi | Internet fixa'}]},
- {g:'res',title:'Meu Residencial',ic:'home',k:'040/061220874',items:[
+ {g:'res',title:'Minha casa',ic:'home',k:'040/061220874',items:[
    {id:'r2',rl:'Internet residencial',nm:'Claro Fibra 750 Mega',ad:'Rua 25 Norte, Águas Claras, Brasília',pl:'Residencial | Internet fixa'}]}
 ];
 S.cflt=null;
@@ -1080,7 +1080,7 @@ function startListening(){
   $('#status').textContent='Estou ouvindo…';$('#resp').innerHTML='';
   $('#micb').innerHTML=svg('x');$('#micb').setAttribute('aria-label','Parar de ouvir');
   setLabel('Assistente ouvindo');$('#sbody').scrollTop=0;
-  if(voiceOk())startRec();else{$('#status').textContent='Voz indisponível neste navegador. Toque em uma frase abaixo.';var f=$('.scen');if(f)f.focus({preventScroll:true})}
+  startRec()
 }
 function stopMicIcon(){$('#micb').innerHTML=svg('mic');$('#micb').setAttribute('aria-label','Falar com a Clarinha')}
 function typeAndAsk(t){
@@ -1657,36 +1657,72 @@ function appScreen(i){
   if((i==='conexao'||i==='lenta')&&c.type==='mob'){S.ftab='suporte';fullHome();supCel();return true}
   return false;
 }
-/* ===== v11 · Voz real (Web Speech API) e navegação pelos menus do protótipo ===== */
+/* v14 · Voz: reconhecimento direto no gesto do usuário, sem getUserMedia paralelo.
+   A permissão é gerenciada pelo próprio SpeechRecognition. */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,REC=null,recFinal='',recOn=false;
-function voiceOk(){return !!SR}
-function stopRec(){recOn=false;if(REC){try{REC.onresult=REC.onend=REC.onerror=null;REC.abort()}catch(e){}REC=null}}
-/* v12 · pede o microfone uma única vez por sessão e mantém a permissão ativa */
-var MIC={stream:null,asked:false,denied:false};
-function micPrepare(cb){
-  if(MIC.stream||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){cb(true);return}
-  if(MIC.denied){cb(false);return}
-  MIC.asked=true;
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){MIC.stream=st;cb(true)}).catch(function(){MIC.denied=true;cb(false)});
+var recToken=0,recTimer=null,recError=false;
+function voiceOk(){return !!SR&&window.isSecureContext}
+function voiceStatus(t){$('#status').textContent=t}
+function stopRec(){
+  recToken++;recOn=false;clearTimeout(recTimer);recTimer=null;
+  if(REC){var r=REC;REC=null;try{r.onresult=r.onend=r.onerror=r.onstart=r.onaudiostart=r.onspeechstart=null;r.abort()}catch(e){}}
 }
-if(navigator.permissions&&navigator.permissions.query){try{navigator.permissions.query({name:'microphone'}).then(function(r){if(r.state==='denied')MIC.denied=true;r.onchange=function(){MIC.denied=r.state==='denied'}}).catch(function(){})}catch(e){}}
+function voiceFail(message){
+  recOn=false;recError=true;clearTimeout(recTimer);recTimer=null;
+  voiceStatus(message+' Toque no microfone para tentar novamente ou digite sua pergunta.');
+  $('#micb').innerHTML=svg('mic');$('#micb').setAttribute('aria-label','Tentar falar novamente');
+  SM.dataset.st='listening';
+}
 function startRec(){
-  if(!MIC.stream&&voiceOk()&&!MIC.denied){$('#status').textContent='Permita o microfone uma vez para falar com a Clarinha.';micPrepare(function(ok){if(SM.dataset.st!=='listening')return;if(ok)startRec2();else{$('#status').textContent='Microfone bloqueado. Libere no cadeado da barra de endereço, ou toque em uma frase abaixo.'}});return}
-  if(MIC.denied){$('#status').textContent='Microfone bloqueado. Libere no cadeado da barra de endereço, ou toque em uma frase abaixo.';return}
-  startRec2();
-}
-function startRec2(){
-  stopRec();if(!voiceOk()){$('#status').textContent='Voz indisponível neste navegador. Toque em uma frase abaixo.';return}
-  var r=new SR();REC=r;recFinal='';recOn=true;
+  stopRec();recError=false;recFinal='';$('#trans').textContent='';
+  if(!voiceOk()){voiceFail('O reconhecimento de voz não está disponível neste navegador ou conexão.');return}
+  var r=new SR(),token=recToken;REC=r;recOn=true;
   r.lang='pt-BR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-  r.onresult=function(ev){var fin='',tmp='';for(var i=ev.resultIndex;i<ev.results.length;i++){var t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t;else tmp+=t}
-    if(fin)recFinal+=fin;$('#trans').textContent=(recFinal+' '+tmp).trim();if(recFinal||tmp)$('#status').textContent='Entendendo…'};
-  r.onerror=function(ev){var m={'not-allowed':'Permita o uso do microfone para falar com a Clarinha.','service-not-allowed':'O navegador bloqueou o reconhecimento de voz.','no-speech':'Não ouvi nada. Toque no microfone e tente de novo.','audio-capture':'Nenhum microfone encontrado.','network':'Sem conexão para reconhecer a voz.'}[ev.error];
-    if(m){$('#status').textContent=m;if(ev.error!=='no-speech')toast(m)}recOn=false};
-  r.onend=function(){if(!recOn&&!recFinal)return;recOn=false;var t=($('#trans').textContent||'').trim();
-    if(t&&SM.dataset.st==='listening')setTimeout(function(){if(SM.dataset.st==='listening')ask(t)},250);
-    else if(SM.dataset.st==='listening')$('#status').textContent='Não ouvi nada. Toque no microfone e tente de novo, ou escolha uma frase.'};
-  try{r.start();$('#status').textContent='Estou ouvindo… pode falar'}catch(e){$('#status').textContent='Não consegui ligar o microfone. Toque em uma frase abaixo.'}
+  r.onstart=function(){if(token!==recToken)return;voiceStatus('Microfone iniciado. Pode falar.');};
+  r.onaudiostart=function(){if(token!==recToken)return;voiceStatus('Ouvindo sua voz…');};
+  r.onspeechstart=function(){if(token!==recToken)return;voiceStatus('Estou ouvindo. Continue falando…');};
+  r.onresult=function(ev){
+    if(token!==recToken)return;
+    var fin='',tmp='';
+    for(var i=ev.resultIndex;i<ev.results.length;i++){
+      var t=ev.results[i][0].transcript;
+      if(ev.results[i].isFinal)fin+=t;else tmp+=t;
+    }
+    if(fin)recFinal+=fin;
+    $('#trans').textContent=(recFinal+' '+tmp).trim();
+    if(recFinal||tmp)voiceStatus('Entendendo sua pergunta…');
+    if(recFinal){clearTimeout(recTimer);recTimer=setTimeout(function(){if(token!==recToken||SM.dataset.st!=='listening')return;ask(recFinal.trim())},550)}
+  };
+  r.onerror=function(ev){
+    if(token!==recToken)return;
+    var msg={
+      'not-allowed':'A permissão do microfone foi negada. Confira as permissões do site no navegador.',
+      'service-not-allowed':'O serviço de reconhecimento de voz foi bloqueado pelo navegador.',
+      'no-speech':'Não consegui identificar sua fala.',
+      'audio-capture':'Não consegui acessar o microfone do aparelho.',
+      'network':'O serviço de reconhecimento de voz não respondeu. Verifique a conexão com a internet.',
+      'language-not-supported':'O idioma português não está disponível para reconhecimento.',
+      'aborted':'A escuta foi interrompida.'
+    }[ev.error]||'Não foi possível reconhecer a voz ('+(ev.error||'erro desconhecido')+').';
+    voiceFail(msg);
+  };
+  r.onend=function(){
+    if(token!==recToken)return;
+    recOn=false;clearTimeout(recTimer);recTimer=null;REC=null;
+    if(recError||SM.dataset.st!=='listening')return;
+    var text=(recFinal||$('#trans').textContent||'').trim();
+    if(text){voiceStatus('Processando sua pergunta…');ask(text)}
+    else voiceFail('A escuta terminou sem transcrição.');
+  };
+  try{
+    /* start() no próprio clique: importante no Android para a ativação por gesto. */
+    r.start();voiceStatus('Ativando microfone…');
+    recTimer=setTimeout(function(){
+      if(token===recToken&&SM.dataset.st==='listening'&&!recFinal&&!$('#trans').textContent.trim()){
+        try{r.abort()}catch(e){}voiceFail('Não recebi uma transcrição do navegador.');
+      }
+    },15000);
+  }catch(e){voiceFail('Não consegui iniciar o reconhecimento de voz'+(e&&e.name?' ('+e.name+')':'')+'.')}
 }
 /* Menus do protótipo que a Clarinha reconhece */
 var NAVK={
@@ -1830,7 +1866,7 @@ var ACT={
  search:function(){toast('Busca (simulada)')},
  notif:function(){toast('Você não tem novas notificações')},
  tipClose:function(){$('#fabtip').classList.remove('on')},
- mic:function(){if(S.screen!=='simple'){goSimple()}if(SM.dataset.st==='listening'){resetHome()}else startListening()},
+ mic:function(){if(S.screen!=='simple'){goSimple()}if(SM.dataset.st==='listening'&&!recError){resetHome()}else startListening()},
  cancelListen:function(){resetHome()},
  scen:function(e){stopRec();typeAndAsk(e.dataset.t)},
  sendTxt:function(){sendNow()},
