@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Minha Claro · App completo + Clarinha (modo simplificado) · v14</title>
+<title>Minha Claro · App completo + Clarinha (modo simplificado) · v15</title>
 <style>
 :root{
   --red:#DA291C; --red-d:#B71F14; --red-50:#FDF1F0; --red-100:#FBE1DE;
@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- Aparelho ---------- */
 .device{width:390px;height:844px;border-radius:52px;padding:10px;background:#0E0E10;box-shadow:0 40px 80px -30px rgba(40,10,10,.45),0 0 0 1px #2a2a2e inset;flex:none}
-.mc{--scale:1;font-size:calc(16px * var(--scale));position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#fff;isolation:isolate}
+.mc{--scale:1.12;font-size:calc(16px * var(--scale));position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#fff;isolation:isolate}
 .mc *:focus{outline:none}
 .mc *:focus-visible{outline:3px solid rgba(218,41,28,.55);outline-offset:2px;border-radius:12px}
 .sbar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;font-size:15px;font-weight:600;z-index:30;pointer-events:none;color:var(--ink)}
@@ -202,6 +202,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mcard .feat{display:flex;gap:.4em;flex-wrap:wrap;margin-top:.8em}
 .mcard .feat span{font-size:.72em;background:var(--g1);border-radius:99px;padding:.3em .7em;color:var(--ink-2);font-weight:600}
 
+.contract-tools{display:flex;align-items:center;justify-content:space-between;gap:1em;padding-top:.3em}
+#s-contracts .contract-tools .csym{margin:1.3em 0 .2em}
+.contract-menu{border:1px solid var(--line);background:#fff;min-width:3em;min-height:3em;flex:none}
 /* ---------- 4+. Home simplificada ---------- */
 .shead{display:flex;align-items:center;gap:.5em;padding:.55em 1.1em .4em}
 .shead .logo{font-size:1.25em;flex:none;margin-right:.2em}
@@ -788,7 +791,7 @@ button{font:inherit;color:inherit;cursor:pointer}
         <!-- 2. Seleção de produto -->
         <section class="scr" id="s-contracts" aria-label="Seleção de produto">
           <div class="scroll pad" style="padding-top:0">
-            <span class="csym" data-sym aria-hidden="true"></span>
+            <div class="contract-tools"><span class="csym" data-sym aria-hidden="true"></span><button type="button" class="aic contract-menu" data-act="settings" aria-label="Abrir menu e ajustar tamanho da letra" title="Ajustar tamanho da letra"><span data-ic="menu"></span></button></div>
             <h2 class="sel-h">Olá, selecione um produto para continuar</h2>
             <p class="flt-l" id="fltl">Filtre por tipo de produto</p>
             <div class="flt" role="group" aria-labelledby="fltl" id="flt">
@@ -968,7 +971,7 @@ var SUG={
  pos:['Quanto de internet ainda tenho?','Quanto está minha conta?','Por que minha conta aumentou?','Minha internet está lenta','Quero fazer uma recarga','Quero um plano com mais internet'],
  ctl:['Quero fazer uma recarga','Quanto de internet ainda tenho?','Quanto está minha conta?','Minha internet está lenta','Qual é o meu plano?']
 };
-var S={c:null,mode:null,selC:null,selM:null,seq:0,screen:'loading',scale:1,reduce:false,pending:null,pay:{kind:null,method:'pix',amount:0},recVal:null,slot:null,lastIntent:null};
+var S={c:null,mode:null,selC:null,selM:null,seq:0,screen:'loading',scale:1.12,reduce:false,pending:null,pay:{kind:null,method:'pix',amount:0},recVal:null,slot:null,lastIntent:null};
 
 function cur(){return C[S.c]}
 function fmt(v){return 'R$ '+v.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
@@ -1006,7 +1009,7 @@ function setLabel(t){
 
 /* 1 */
 var SYM='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"><circle cx="11" cy="21" r="5.3"/><g class="crays"><path d="M11 11.2V5.4"/><path d="M16.9 14.6l4-4"/><path d="M20.6 21h6"/></g></svg>';
-function startLoading(){S.seq++;show('loading');later(showContracts,2600)}
+function startLoading(){try{var v=Number(localStorage.getItem('clarinha-text-scale'));if([1,1.12,1.25].indexOf(v)>=0){S.scale=v;root.style.setProperty('--scale',v)}}catch(e){}S.seq++;show('loading');later(showContracts,2600)}
 /* 2 */
 var GROUPS=[
  {g:'cel',title:'Meu Celular',ic:'phone',items:[{id:'c',rl:'Titular',nm:'(61) 9****-5678',pl:'Controle'}]},
@@ -1360,9 +1363,11 @@ function confirmSheet(title,sub,rows,ok,fn){
 function openSheet(html){var s=$('#sheet');s.innerHTML=html;decorate(s);s.classList.add('on');$('#veil').classList.add('on');setTimeout(function(){var b=s.querySelector('button');if(b)b.focus()},120)}
 function closeSheet(silent){$('#sheet').classList.remove('on');$('#veil').classList.remove('on');if(!silent)S.pending=null}
 function settings(){
-  var c=cur();
+  var c=cur(),beforeContract=!c;
+  if(beforeContract){openSheet('<div class="grab"></div><h3 id="sheetT">Acessibilidade</h3><p class="sub">Escolha o tamanho da letra antes de selecionar seu contrato.</p><div class="setrow"><div class="lb">Tamanho do texto</div><div class="seg">'+[[1,'Normal'],[1.12,'Grande'],[1.25,'Muito grande']].map(function(x){return '<button type="button" data-act="scale" data-v="'+x[0]+'" aria-pressed="'+(S.scale===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>'+acts(btn('Continuar','closeSheet','primary')));return}
+  
   openSheet('<div class="grab"></div><h3 id="sheetT">Configurações</h3><p class="sub">Ajustes desta sessão de demonstração.</p>'+
-   '<div class="setrow"><div class="lb">Tamanho do texto</div><div class="seg">'+[[1,'A'],[1.12,'A+'],[1.25,'A++']].map(function(x){return '<button type="button" data-act="scale" data-v="'+x[0]+'" aria-pressed="'+(S.scale===x[0])+'" style="font-size:'+(0.82+ (x[0]-1)*1.2)+'em">'+x[1]+'</button>'}).join('')+'</div></div>'+
+   '<div class="setrow"><div class="lb">Tamanho do texto</div><div class="seg">'+[[1,'Normal'],[1.12,'Grande'],[1.25,'Muito grande']].map(function(x){return '<button type="button" data-act="scale" data-v="'+x[0]+'" aria-pressed="'+(S.scale===x[0])+'" style="font-size:'+(0.82+ (x[0]-1)*1.2)+'em">'+x[1]+'</button>'}).join('')+'</div></div>'+
    '<div class="setrow"><div class="lb">Modo de uso</div><div class="seg"><button type="button" data-act="modeSet" data-v="simple" aria-pressed="'+(S.mode==='simple')+'">Simplificado</button><button type="button" data-act="modeSet" data-v="full" aria-pressed="'+(S.mode==='full')+'">Completo</button></div></div>'+
    '<div class="setrow"><div class="lb">Contrato</div><button type="button" class="opt" data-act="switchC" style="margin:0"><span class="oi">'+svg(c.type==='res'?'home':'phone')+'</span><span class="ot"><b>'+c.product+'</b><small>'+(c.type==='res'?c.addr:c.line)+'</small></span>'+svg('right')+'</button></div>'+
    '<div class="setrow"><button type="button" class="tog" role="switch" data-act="reduce" aria-checked="'+S.reduce+'"><span>Reduzir animações</span><span class="sw"></span></button></div>'+
@@ -1395,7 +1400,7 @@ var TITLES={fatura:'Faturas',consumo:'Consumo',recarga:'Recarga',lenta:'Suporte 
 var FTAB_L={inicio:'Home completa',faturas:'Faturas e histórico',clube:'Claro Clube',loja:'Loja',suporte:'Suporte'};
 S.ftab='inicio';S.utab='internet';S.tipSeen=false;S.ptabSel=null;S.bdOpen={};S.bdMonth=0;
 function chev(){return svg('right')}
-function typeLbl(c){return c.type==='res'?'RESIDENCIAL':(c.postpaid?'PÓS':'CONTROLE')}
+function typeLbl(c){return c.id==='r2'?'CASA':c.type==='res'?'RESIDENCIAL':(c.postpaid?'PÓS':'CONTROLE')}
 function goFull(tab){S.mode='full';if(tab)S.ftab=tab;S.ftab=S.ftab||'inicio';$('#s-full').dataset.view='home';show('full',FTAB_L[S.ftab]);refreshFull();$('#fscroll').scrollTop=0;
   if(!S.tipSeen){S.tipSeen=true;later(function(){$('#fabtip').classList.add('on');setTimeout(function(){$('#fabtip').classList.remove('on')},7000)},900)}}
 function refreshFull(){
@@ -1669,6 +1674,7 @@ function stopRec(){
 }
 function voiceFail(message){
   recOn=false;recError=true;clearTimeout(recTimer);recTimer=null;
+  if(REC){var failed=REC;REC=null;try{failed.onresult=failed.onend=failed.onerror=null;failed.abort()}catch(e){}}
   voiceStatus(message+' Toque no microfone para tentar novamente ou digite sua pergunta.');
   $('#micb').innerHTML=svg('mic');$('#micb').setAttribute('aria-label','Tentar falar novamente');
   SM.dataset.st='listening';
@@ -1676,13 +1682,13 @@ function voiceFail(message){
 function startRec(){
   stopRec();recError=false;recFinal='';$('#trans').textContent='';
   if(!voiceOk()){voiceFail('O reconhecimento de voz não está disponível neste navegador ou conexão.');return}
-  var r=new SR(),token=recToken;REC=r;recOn=true;
+  var r=new SR(),token=recToken;REC=r;recOn=true;var gotResult=false;
   r.lang='pt-BR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
   r.onstart=function(){if(token!==recToken)return;voiceStatus('Microfone iniciado. Pode falar.');};
   r.onaudiostart=function(){if(token!==recToken)return;voiceStatus('Ouvindo sua voz…');};
   r.onspeechstart=function(){if(token!==recToken)return;voiceStatus('Estou ouvindo. Continue falando…');};
   r.onresult=function(ev){
-    if(token!==recToken)return;
+    if(token!==recToken)return;gotResult=true;
     var fin='',tmp='';
     for(var i=ev.resultIndex;i<ev.results.length;i++){
       var t=ev.results[i][0].transcript;
@@ -1718,10 +1724,10 @@ function startRec(){
     /* start() no próprio clique: importante no Android para a ativação por gesto. */
     r.start();voiceStatus('Ativando microfone…');
     recTimer=setTimeout(function(){
-      if(token===recToken&&SM.dataset.st==='listening'&&!recFinal&&!$('#trans').textContent.trim()){
-        try{r.abort()}catch(e){}voiceFail('Não recebi uma transcrição do navegador.');
+      if(token===recToken&&SM.dataset.st==='listening'&&!gotResult){
+        voiceFail('O Safari ou navegador não retornou sua fala. A escuta foi encerrada.');
       }
-    },15000);
+    },10000);
   }catch(e){voiceFail('Não consegui iniciar o reconhecimento de voz'+(e&&e.name?' ('+e.name+')':'')+'.')}
 }
 /* Menus do protótipo que a Clarinha reconhece */
@@ -1906,7 +1912,7 @@ var ACT={
  goC:function(e){S.c=e.dataset.id;var i=e.dataset.i;toast('Contrato alterado: '+ctxLabel(cur()));if(S.screen==='full'){refreshFull();openFull(i)}else{paintSimple();S.seq++;runIntent(i)}},
  fsvc:function(e){var i=e.dataset.i;if(!i)return;if(appScreen(i))return;openFull(i)},
  soon:function(){toast('Disponível na versão completa do app')},
- scale:function(e){S.scale=+e.dataset.v;root.style.setProperty('--scale',S.scale);settings()},
+ scale:function(e){S.scale=+e.dataset.v;root.style.setProperty('--scale',S.scale);try{localStorage.setItem('clarinha-text-scale',String(S.scale))}catch(x){}settings()},
  modeSet:function(e){var m=e.dataset.v;closeSheet();if(m==='simple')goSimple();else goFull()},
  reduce:function(e){S.reduce=!S.reduce;root.classList.toggle('reduce',S.reduce);e.setAttribute('aria-checked',S.reduce)},
  restartDemo:function(){location.reload()}
@@ -1915,6 +1921,7 @@ root.addEventListener('click',function(ev){
   var a=ev.target.closest('[data-act]');if(!a||!root.contains(a)||a.disabled)return;
   var f=ACT[a.dataset.act];if(f){ev.preventDefault();f(a)}
 });
+document.addEventListener('visibilitychange',function(){if(document.hidden&&recOn&&SM.dataset.st==='listening')voiceFail('A escuta foi interrompida ao sair da página.');});
 root.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&$('#sheet').classList.contains('on'))closeSheet()});
 var cin=$('#cin');
 function syncSend(){var t=cin.value.trim().length>0;$('#sendb').classList.toggle('show',t);$('#cform').classList.toggle('typing',t)}
