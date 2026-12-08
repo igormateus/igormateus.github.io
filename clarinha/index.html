@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Minha Claro · App completo + Clarinha (modo simplificado) · v19</title>
+<title>Minha Claro · App completo + Clarinha (modo simplificado) · v15</title>
 <style>
 :root{
   --red:#DA291C; --red-d:#B71F14; --red-50:#FDF1F0; --red-100:#FBE1DE;
@@ -205,16 +205,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .contract-tools{display:flex;align-items:center;justify-content:space-between;gap:1em;padding-top:.3em}
 #s-contracts .contract-tools .csym{margin:1.3em 0 .2em}
 .contract-menu{border:1px solid var(--line);background:#fff;min-width:3em;min-height:3em;flex:none}
-/* v16: controles de voz claros, com alvo adequado para toque */
-/* v19: controls dock at the bottom of the existing Claro listening screen */
-#s-simple{position:relative}
-#s-simple .voice-actions{position:absolute;z-index:12;left:.7em;right:.7em;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:1em;margin:0;padding:.7em 1em calc(.7em + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #eee;box-shadow:0 -5px 18px rgba(0,0,0,.06)}
-#s-simple .voice-actions[hidden]{display:none}
-#s-simple .voice-actions button{width:3.25em;height:3.25em;border-radius:50%;border:2px solid var(--red);background:#fff;color:var(--red);font-size:1em;font-weight:800;display:grid;place-items:center;cursor:pointer;flex:none}
-#s-simple .voice-actions #finishVoice{background:var(--red);color:#fff}
-#s-simple .voice-duration{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;font-size:1.1em}
-#s-simple:has(.voice-actions:not([hidden])) #sbody{padding-bottom:6em}
-#s-simple:has(.voice-actions:not([hidden])) .orbbtn{opacity:.45;pointer-events:none}
 /* ---------- 4+. Home simplificada ---------- */
 .shead{display:flex;align-items:center;gap:.5em;padding:.55em 1.1em .4em}
 .shead .logo{font-size:1.25em;flex:none;margin-right:.2em}
@@ -820,8 +810,7 @@ button{font:inherit;color:inherit;cursor:pointer}
         <!-- 4–14. Experiência simplificada -->
         <section class="scr" id="s-simple" data-st="idle" aria-label="Minha Claro simplificado">
           <header class="ahead shd" id="shead"></header>
-<div class="voice-actions" id="voiceControls" hidden aria-label="Controles da fala"><button type="button" data-act="cancelListen" id="cancelVoice" aria-label="Cancelar fala" title="Cancelar">✕</button><span class="voice-duration" id="voiceDuration" aria-live="off">0:00</span><button type="button" data-act="finishListen" id="finishVoice" aria-label="Enviar fala" title="Enviar">➤</button></div>
-                          <main class="scroll" id="sbody">
+          <main class="scroll" id="sbody">
             <div class="stage">
               <div class="greet"><h2>Olá, Maria!</h2><p>Como posso ajudar você hoje?</p></div>
               <div class="orbwrap">
@@ -837,9 +826,10 @@ button{font:inherit;color:inherit;cursor:pointer}
               <button type="button" class="hint" id="hint"></button>
               <div class="chips" id="chips"></div>
               <div class="listen" id="listen">
-                <div class="trans" id="trans" aria-live="polite"></div><div class="scen-t"><span data-ic="mic"></span>Ou toque no que quer dizer</div>
+                <div class="trans" id="trans" aria-live="polite"></div>
+                <div class="scen-t"><span data-ic="mic"></span>Ou toque no que quer dizer</div>
                 <div id="scens"></div>
-                
+                <div style="text-align:center;margin-top:.8em"><button type="button" class="link" data-act="cancelListen" style="color:var(--muted)">Cancelar</button></div>
               </div>
             </div>
             <div class="resp" id="resp" aria-live="polite"></div>
@@ -849,7 +839,7 @@ button{font:inherit;color:inherit;cursor:pointer}
               <label for="cin" class="sr">Digite ou fale o que precisa</label>
               <input id="cin" type="text" placeholder="Digite ou fale o que precisa" maxlength="140">
               <button type="button" class="send" id="sendb" data-act="sendTxt" aria-label="Enviar" data-ic="right"></button>
-              <button type="button" class="mic" data-act="mic" id="micb" style="touch-action:none;user-select:none;-webkit-user-select:none" aria-label="Falar com a Clarinha" data-ic="mic"></button>
+              <button type="button" class="mic" data-act="mic" id="micb" aria-label="Falar com a Clarinha" data-ic="mic"></button>
             </div>
           </form>
         </section>
@@ -1084,18 +1074,18 @@ function paintSimple(){
   if($('#ctxrow'))$('#ctxrow').innerHTML=cards.map(function(x){return '<button type="button" class="ctxc" data-act="intent" data-i="'+x[4]+'"><div class="l">'+svg(x[0])+x[1]+'</div><div class="v'+(x[5]?' okc2':'')+'">'+x[2]+'</div><div class="s">'+x[3]+'</div></button>'}).join('');
   $('#scens').innerHTML=sugFor(c).map(function(t){return '<button type="button" class="scen" data-act="scen" data-t="'+t+'">'+svg('mic')+'“'+t+'”</button>'}).join('');
 }
-function resetHome(){hideVoiceControls();
+function resetHome(){
   S.seq++;setSt('idle');$('#resp').innerHTML='';$('#cin').value='';syncSend();
   $('#sbody').scrollTop=0;setLabel('Home simplificada');paintSimple();
 }
 function startListening(){
   S.seq++;setSt('listening');$('#trans').textContent='';
   $('#status').textContent='Estou ouvindo…';$('#resp').innerHTML='';
-  $('#micb').innerHTML=svg('mic');$('#micb').setAttribute('aria-label','Enviar fala');
+  $('#micb').innerHTML=svg('x');$('#micb').setAttribute('aria-label','Parar de ouvir');
   setLabel('Assistente ouvindo');$('#sbody').scrollTop=0;
-  showVoiceControls();startRec()
+  startRec()
 }
-function stopMicIcon(){hideVoiceControls();$('#micb').innerHTML=svg('mic');$('#micb').classList.remove('holding');$('#micb').setAttribute('aria-label','Falar com a Clarinha')}
+function stopMicIcon(){$('#micb').innerHTML=svg('mic');$('#micb').setAttribute('aria-label','Falar com a Clarinha')}
 function typeAndAsk(t){
   S.seq++;var s=S.seq,i=0,el=$('#trans');el.textContent='';
   (function step(){if(s!==S.seq)return;i+=2;el.textContent=t.slice(0,i);if(i<t.length)setTimeout(step,S.reduce?0:28);else setTimeout(function(){if(s===S.seq)ask(t)},350)})();
@@ -1682,7 +1672,7 @@ function stopRec(){
   recToken++;recOn=false;clearTimeout(recTimer);recTimer=null;
   if(REC){var r=REC;REC=null;try{r.onresult=r.onend=r.onerror=r.onstart=r.onaudiostart=r.onspeechstart=null;r.abort()}catch(e){}}
 }
-function voiceFail(message){hideVoiceControls();
+function voiceFail(message){
   recOn=false;recError=true;clearTimeout(recTimer);recTimer=null;
   if(REC){var failed=REC;REC=null;try{failed.onresult=failed.onend=failed.onerror=null;failed.abort()}catch(e){}}
   voiceStatus(message+' Toque no microfone para tentar novamente ou digite sua pergunta.');
@@ -1707,7 +1697,7 @@ function startRec(){
     if(fin)recFinal+=fin;
     $('#trans').textContent=(recFinal+' '+tmp).trim();
     if(recFinal||tmp)voiceStatus('Entendendo sua pergunta…');
-    /* v16: a transcrição permanece até o usuário enviar, ou o reconhecimento encerrar. */
+    if(recFinal){clearTimeout(recTimer);recTimer=setTimeout(function(){if(token!==recToken||SM.dataset.st!=='listening')return;ask(recFinal.trim())},550)}
   };
   r.onerror=function(ev){
     if(token!==recToken)return;
@@ -1737,7 +1727,7 @@ function startRec(){
       if(token===recToken&&SM.dataset.st==='listening'&&!gotResult){
         voiceFail('O Safari ou navegador não retornou sua fala. A escuta foi encerrada.');
       }
-    },6500);
+    },10000);
   }catch(e){voiceFail('Não consegui iniciar o reconhecimento de voz'+(e&&e.name?' ('+e.name+')':'')+'.')}
 }
 /* Menus do protótipo que a Clarinha reconhece */
@@ -1882,8 +1872,7 @@ var ACT={
  search:function(){toast('Busca (simulada)')},
  notif:function(){toast('Você não tem novas notificações')},
  tipClose:function(){$('#fabtip').classList.remove('on')},
- mic:function(){voiceTap()},
- finishListen:function(){finishVoice()},
+ mic:function(){if(S.screen!=='simple'){goSimple()}if(SM.dataset.st==='listening'&&!recError){resetHome()}else startListening()},
  cancelListen:function(){resetHome()},
  scen:function(e){stopRec();typeAndAsk(e.dataset.t)},
  sendTxt:function(){sendNow()},
@@ -1928,47 +1917,8 @@ var ACT={
  reduce:function(e){S.reduce=!S.reduce;root.classList.toggle('reduce',S.reduce);e.setAttribute('aria-checked',S.reduce)},
  restartDemo:function(){location.reload()}
 };
-/* v16 · Padrão WhatsApp: toque para começar, toque para enviar;
-   pressione e segure para falar, solte para enviar. Cancelar é separado. */
-var voicePointer=null,voiceSuppressClick=false,voiceHoldTimer=null;
-var voiceStartTime=0,voiceTick=null;
-function showVoiceControls(){voiceStartTime=Date.now();$('#voiceDuration').textContent='0:00';$('#voiceControls').hidden=false;clearInterval(voiceTick);voiceTick=setInterval(function(){var n=Math.floor((Date.now()-voiceStartTime)/1000);$('#voiceDuration').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0')},250)}
-function hideVoiceControls(){clearInterval(voiceTick);voiceTick=null;$('#voiceControls').hidden=true}
-function finishVoice(){
-  if(SM.dataset.st!=='listening')return;
-  var text=($('#trans').textContent||recFinal||'').trim();
-  if(text){stopRec();ask(text);return}
-  /* Encerrar a captura sem inventar uma transcrição. */
-  if(REC){var active=REC;try{active.stop()}catch(e){voiceFail('Não consegui finalizar a escuta.')}}
-  voiceStatus('Finalizando a escuta…');
-  clearTimeout(recTimer);recTimer=setTimeout(function(){if(SM.dataset.st==='listening')voiceFail('Nenhuma fala foi transcrita.');},1800);
-}
-function voiceTap(){
-  if(S.screen!=='simple'){goSimple();return}
-  if(SM.dataset.st==='listening'&&!recError)finishVoice();else startListening();
-}
-var micTouch=$('#micb');
-micTouch.addEventListener('pointerdown',function(e){
-  if(e.pointerType==='mouse'&&e.button!==0)return;
-  voicePointer={id:e.pointerId,start:Date.now(),hold:false};
-  voiceHoldTimer=setTimeout(function(){if(voicePointer){voicePointer.hold=true;micTouch.classList.add('holding')}},350);
-  /* Iniciar no gesto inicial é importante para o Safari no iOS. */
-  voiceTap();
-  voiceSuppressClick=true;
-});
-function endVoicePointer(e){
-  if(!voicePointer||e.pointerId!==voicePointer.id)return;
-  clearTimeout(voiceHoldTimer);
-  var held=voicePointer.hold||Date.now()-voicePointer.start>=350;
-  voicePointer=null;micTouch.classList.remove('holding');
-  if(e.type==='pointerup'&&held&&SM.dataset.st==='listening'&&!recError)finishVoice();
-}
-micTouch.addEventListener('pointerup',endVoicePointer);
-micTouch.addEventListener('pointercancel',endVoicePointer);
-micTouch.addEventListener('contextmenu',function(e){e.preventDefault()});
 root.addEventListener('click',function(ev){
   var a=ev.target.closest('[data-act]');if(!a||!root.contains(a)||a.disabled)return;
-  if(a.id==='micb'&&voiceSuppressClick){voiceSuppressClick=false;ev.preventDefault();return}
   var f=ACT[a.dataset.act];if(f){ev.preventDefault();f(a)}
 });
 document.addEventListener('visibilitychange',function(){if(document.hidden&&recOn&&SM.dataset.st==='listening')voiceFail('A escuta foi interrompida ao sair da página.');});
