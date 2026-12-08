@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* v20 · identifica celular/tablet por vários sinais (funciona mesmo em "versão para computador" ou na horizontal) */
+<script>/* v20 · identifica celular/tablet por vários sinais */
 (function(){var n=navigator,ua=n.userAgent||'',m=false;
 try{if(n.userAgentData&&n.userAgentData.mobile)m=true}catch(e){}
 if(/Android|iPhone|iPad|iPod|Mobile|SamsungBrowser|Silk|Opera Mini|IEMobile/i.test(ua))m=true;
-if(/Macintosh/.test(ua)&&n.maxTouchPoints>1)m=true; /* iPad/iPhone pedindo site de computador */
+if(/Macintosh/.test(ua)&&n.maxTouchPoints>1)m=true;
 try{if(matchMedia('(pointer:coarse) and (hover:none)').matches)m=true}catch(e){}
 if(/[?&]mobile=1/.test(location.search))m=true;if(/[?&]mobile=0/.test(location.search))m=false;
 if(m)document.documentElement.classList.add('is-mobile');})();</script>
-<title>Minha Claro · App completo + Clarinha (modo simplificado) · v20</title>
+<title>Minha Claro · App completo + Clarinha (modo simplificado) · v21</title>
 <style>
 :root{
   --red:#DA291C; --red-d:#B71F14; --red-50:#FDF1F0; --red-100:#FBE1DE;
@@ -753,7 +753,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes fill{to{width:100%}}
 @keyframes pin{to{opacity:1;transform:scale(1)}}
 @keyframes sk{to{background-position:-200% 0}}
-/* ===== v16 · Gravação estilo WhatsApp, logo Claro no botão central e FAB com toque longo ===== */
+/* ===== v16/v21 · Gravação estilo WhatsApp, logo Claro no botão central e FAB com toque longo ===== */
 .fab,.mic,.orbbtn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .fab{touch-action:manipulation}
 .mic{touch-action:none}
@@ -779,7 +779,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .composer.rec-send .mic{opacity:.6}
 @keyframes rblink{0%,100%{opacity:1}50%{opacity:.25}}
 @keyframes rslide{0%,100%{transform:translateX(0)}50%{transform:translateX(-.35em)}}
-/* ===== v20 · No celular: sem barra simulada (hora, sinal, bateria) e app em tela cheia ===== */
+/* ===== v20 · No celular: sem barra simulada e app em tela cheia ===== */
 html.is-mobile .sbar{display:none!important}
 html.is-mobile .scr,html.is-mobile #s-loading,html.is-mobile #s-enter{padding-top:env(safe-area-inset-top,0px)!important}
 html.is-mobile .page{padding:0;gap:0;flex-direction:column-reverse;align-items:stretch}
@@ -883,7 +883,7 @@ html.is-mobile .composer,html.is-mobile .atabs{padding-bottom:calc(1.2em + env(s
               <label for="cin" class="sr">Digite ou fale o que precisa</label>
               <input id="cin" type="text" placeholder="Digite ou fale o que precisa" maxlength="140">
               <button type="button" class="send" id="sendb" data-act="sendTxt" aria-label="Enviar" data-ic="right"></button>
-              <button type="button" class="mic" id="micb" aria-label="Falar com a Clarinha. Toque para gravar ou segure e solte para enviar" data-ic="mic"></button>
+              <button type="button" class="mic" id="micb" aria-label="Falar com a Clarinha. Toque para falar ou segure enquanto fala" data-ic="mic"></button>
             </div>
           </form>
         </section>
@@ -1707,33 +1707,39 @@ function appScreen(i){
   if((i==='conexao'||i==='lenta')&&c.type==='mob'){S.ftab='suporte';fullHome();supCel();return true}
   return false;
 }
-/* v16 · Voz estilo WhatsApp: toque rápido trava a gravação (avião envia, X descarta);
-   segurar grava até soltar; arrastar até o X cancela. */
+/* v21 · Voz estilo WhatsApp
+   - Toque rápido ('lock'): ouve e interpreta sozinho quando o cliente faz uma pausa (como antes).
+     Enquanto fala, o avião permite enviar na hora e o X descarta.
+   - Segurar ('hold'): ouve enquanto o botão está pressionado; soltar envia; arrastar até o X cancela. */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,REC=null,recFinal='',recOn=false;
 var recToken=0,recTimer=null,recError=false,recSending=false,recRestarts=0;
-var REC_MODE=null,recT0=0,recClock=null,talkT=null;
+var REC_MODE=null,recT0=0,recClock=null,talkT=null,pauseT=null;
+var PAUSE_MS=1600; /* silêncio que encerra a fala no toque rápido */
 var IS_ANDROID=/Android/i.test(navigator.userAgent);
 I.sendp='<path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 14.6 21.3l-4-7.9-7.9-4z"/>';
 function voiceOk(){return !!SR&&window.isSecureContext}
 function voiceStatus(t){$('#status').textContent=t}
+function hasText(){return !!(($('#trans').textContent||'').trim()||recFinal)}
+function armPause(){clearTimeout(pauseT);pauseT=null;if(REC_MODE==='lock'&&hasText())pauseT=setTimeout(function(){if(REC_MODE==='lock')sendRec()},PAUSE_MS)}
 function recUiOn(mode){
   REC_MODE=mode;var f=$('#cform');
   f.classList.remove('typing','rec-hold','rec-lock','rec-send','near');f.classList.add('rec','rec-'+mode);
   f.style.removeProperty('--dx');
   $('#rlbl').textContent=mode==='hold'?'‹ Deslize para cancelar':'Ouvindo…';
   $('#micb').innerHTML=svg(mode==='hold'?'mic':'sendp');
-  $('#micb').setAttribute('aria-label',mode==='hold'?'Gravando. Solte para enviar':'Enviar o que eu falei');
+  $('#micb').setAttribute('aria-label',mode==='hold'?'Gravando. Solte para enviar':'Enviar agora');
   if(!recClock){recT0=Date.now();$('#rtime').textContent='0:00';
     recClock=setInterval(function(){var t=Math.floor((Date.now()-recT0)/1000);$('#rtime').textContent=Math.floor(t/60)+':'+('0'+t%60).slice(-2);if(t>=120)sendRec()},250)}
+  armPause();
 }
 function recUiOff(){
-  REC_MODE=null;clearInterval(recClock);recClock=null;clearTimeout(talkT);SM.classList.remove('talk');
+  REC_MODE=null;clearInterval(recClock);recClock=null;clearTimeout(talkT);clearTimeout(pauseT);pauseT=null;SM.classList.remove('talk');
   var f=$('#cform');if(!f)return;f.classList.remove('rec','rec-hold','rec-lock','rec-send','near');f.style.removeProperty('--dx');
-  $('#micb').innerHTML=svg('mic');$('#micb').setAttribute('aria-label','Falar com a Clarinha. Toque para gravar ou segure e solte para enviar');
+  $('#micb').innerHTML=svg('mic');$('#micb').setAttribute('aria-label','Falar com a Clarinha. Toque para falar ou segure enquanto fala');
   if(typeof syncSend==='function')syncSend();
 }
 function stopRec(){
-  recToken++;recOn=false;recSending=false;clearTimeout(recTimer);recTimer=null;
+  recToken++;recOn=false;recSending=false;clearTimeout(recTimer);recTimer=null;clearTimeout(pauseT);pauseT=null;
   if(REC){var r=REC;REC=null;try{r.onresult=r.onend=r.onerror=r.onstart=r.onaudiostart=r.onspeechstart=null;r.abort()}catch(e){}}
 }
 function voiceFail(message){
@@ -1744,8 +1750,9 @@ function voiceFail(message){
 }
 function sendRec(){
   if(!REC_MODE||REC_MODE==='send')return;
+  clearTimeout(pauseT);pauseT=null;
   REC_MODE='send';var f=$('#cform');f.classList.remove('rec-hold','near');f.classList.add('rec-lock','rec-send');f.style.removeProperty('--dx');
-  $('#micb').innerHTML=svg('sendp');$('#rlbl').textContent='Enviando…';
+  $('#micb').innerHTML=svg('sendp');$('#rlbl').textContent='Entendendo…';
   voiceStatus('Entendendo o que você disse…');
   var done=false;
   function finish(){
@@ -1755,7 +1762,7 @@ function sendRec(){
     else voiceFail('Não consegui ouvir nada.');
   }
   S.recFinish=finish;
-  if(REC&&recOn){recSending=true;try{REC.stop()}catch(e){finish();return}setTimeout(finish,1600)}
+  if(REC&&recOn){recSending=true;try{REC.stop()}catch(e){finish();return}setTimeout(finish,1200)}
   else finish();
 }
 function cancelRec(msg){
@@ -1783,6 +1790,7 @@ function startRec(keep){
     $('#trans').textContent=(recFinal+' '+tmp).trim();
     SM.classList.add('talk');clearTimeout(talkT);talkT=setTimeout(function(){SM.classList.remove('talk')},900);
     if(!recSending)voiceStatus('Estou ouvindo. Continue falando…');
+    armPause(); /* toque rápido: interpreta quando o cliente pausar */
   };
   r.onerror=function(ev){
     if(token!==recToken)return;
@@ -1803,10 +1811,13 @@ function startRec(keep){
     recOn=false;clearTimeout(recTimer);recTimer=null;REC=null;
     if(recError)return;
     if(recSending){if(S.recFinish)S.recFinish();return}
+    /* toque rápido: navegador encerrou após a pausa e já há fala -> interpreta direto */
+    if(REC_MODE==='lock'&&hasText()){sendRec();return}
+    /* ainda sem fala (lock) ou botão ainda pressionado (hold): continua ouvindo */
     if((REC_MODE==='hold'||REC_MODE==='lock')&&SM.dataset.st==='listening'&&recRestarts<40){
       recRestarts++;
       try{startRec(true)}catch(e){
-        if(($('#trans').textContent||'').trim())voiceStatus('Toque em enviar para eu entender o que você disse.');
+        if(hasText())sendRec();
         else voiceFail('A escuta foi encerrada pelo navegador.');
       }
     }
@@ -1824,7 +1835,7 @@ function startRec(keep){
   function endPress(){if(!press)return null;var p=press;press=null;try{mb.releasePointerCapture(p.id)}catch(e){}$('#cform').style.removeProperty('--dx');$('#cform').classList.remove('near');return p}
   mb.addEventListener('pointerdown',function(ev){
     if(ev.button>0)return;
-    if(REC_MODE==='lock'||REC_MODE==='send')return;
+    if(REC_MODE==='lock'||REC_MODE==='send')return; /* durante a escuta o botão é "enviar agora" (click) */
     ev.preventDefault();
     if(S.screen!=='simple')goSimple();
     try{mb.setPointerCapture(ev.pointerId)}catch(e){}
@@ -1841,8 +1852,8 @@ function startRec(keep){
   mb.addEventListener('pointerup',function(ev){
     var p=endPress();if(!p)return;skipClick=true;setTimeout(function(){skipClick=false},500);
     if(REC_MODE!=='hold')return;
-    if(Date.now()-p.t<HOLD_MS)recUiOn('lock');
-    else sendRec();
+    if(Date.now()-p.t<HOLD_MS)recUiOn('lock'); /* toque rápido: interpreta sozinho na pausa */
+    else sendRec();                            /* segurou: soltar envia */
   });
   mb.addEventListener('pointercancel',function(){
     var p=endPress();if(p&&REC_MODE==='hold')recUiOn('lock');
