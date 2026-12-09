@@ -11,7 +11,7 @@ if(/Macintosh/.test(ua)&&n.maxTouchPoints>1)m=true;
 try{if(matchMedia('(pointer:coarse) and (hover:none)').matches)m=true}catch(e){}
 if(/[?&]mobile=1/.test(location.search))m=true;if(/[?&]mobile=0/.test(location.search))m=false;
 if(m)document.documentElement.classList.add('is-mobile');})();</script>
-<title>Minha Claro · App completo + Clarinha (modo simplificado) · v21</title>
+<title>Minha Claro · Clarinha · v24A tour guiado</title>
 <style>
 :root{
   --red:#DA291C; --red-d:#B71F14; --red-50:#FDF1F0; --red-100:#FBE1DE;
@@ -796,6 +796,23 @@ html.is-mobile .composer,html.is-mobile .atabs{padding-bottom:calc(1.2em + env(s
   .mc{border-radius:0}
   .panel{position:static;width:auto;padding:20px}
 }
+.sel-h{margin:1.2em 0 .35em}
+.sel-sub{font-size:.95em;color:var(--ink-2);margin:0 0 1.3em;line-height:1.4}
+.coach{position:absolute;inset:0;z-index:20;display:none;background:rgba(255,255,255,.88);-webkit-backdrop-filter:grayscale(1) blur(1.5px);backdrop-filter:grayscale(1) blur(1.5px);animation:cfade .35s ease}
+.coach.on{display:block}
+@keyframes cfade{from{opacity:0}to{opacity:1}}
+#s-full.coaching .fab{z-index:21;transform:scale(1.12)}
+#s-full.coaching .fabtip{display:none}
+#s-full.coaching .fab::before{content:"";position:absolute;inset:-.7em;border-radius:50%;background:radial-gradient(circle,rgba(218,41,28,.22),rgba(218,41,28,0) 70%);animation:ring 1.8s ease-out infinite;pointer-events:none}
+.coach-x{position:absolute;top:56px;right:1em;width:2.9em;height:2.9em;border-radius:50%;border:1.5px solid #cfcfcf;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.coach-x .ic{width:1.3em;height:1.3em}
+.coach-msg{position:absolute;left:1.3em;right:1.3em;bottom:17.5em;color:var(--ink)}
+.coach-tag{display:inline-block;background:var(--red);color:#fff;font-size:.75em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:2em;padding:.3em .8em;margin-bottom:.6em}
+.coach-msg h3{font-size:1.55em;line-height:1.2;margin:0 0 .4em;font-weight:800;letter-spacing:-.02em}
+.coach-msg p{font-size:1.02em;line-height:1.45;margin:0 0 .5em;color:#333}
+.coach-msg .coach-cta{font-weight:700;color:var(--red)}
+.coach-arrow{position:absolute;right:4.6em;bottom:8.2em;width:7.5em;height:7em;color:var(--red)}
+@media (prefers-reduced-motion:reduce){.coach{animation:none}#s-full.coaching .fab::before{animation:none}}
 </style>
 </head>
 <body>
@@ -834,7 +851,7 @@ html.is-mobile .composer,html.is-mobile .atabs{padding-bottom:calc(1.2em + env(s
         <section class="scr" id="s-contracts" aria-label="Seleção de produto">
           <div class="scroll pad" style="padding-top:0">
             <div class="contract-tools"><span class="csym" data-sym aria-hidden="true"></span><button type="button" class="aic contract-menu" data-act="settings" aria-label="Abrir menu e ajustar tamanho da letra" title="Ajustar tamanho da letra"><span data-ic="menu"></span></button></div>
-            <h2 class="sel-h">Olá, selecione um produto para continuar</h2>
+            <h2 class="sel-h">Olá, Maria! Qual serviço você quer ver?</h2><p class="sel-sub">Encontramos 3 serviços no seu nome. Toque em um deles para continuar.</p>
             <p class="flt-l" id="fltl">Filtre por tipo de produto</p>
             <div class="flt" role="group" aria-labelledby="fltl" id="flt">
               <button type="button" data-act="cflt" data-g="cel" aria-pressed="false">Meu Celular</button>
@@ -909,6 +926,11 @@ html.is-mobile .composer,html.is-mobile .atabs{padding-bottom:calc(1.2em + env(s
               <div class="scroll" id="bdscroll"><div id="bdcontent"></div></div>
               <button type="button" class="supfoot" id="bdfoot"></button>
             </div>
+          </div>
+          <div class="coach" id="coach" role="dialog" aria-modal="true" aria-labelledby="coachT">
+            <button type="button" class="coach-x" data-act="coachClose" aria-label="Fechar e ver o app" data-ic="x"></button>
+            <div class="coach-msg"><span class="coach-tag">Novidade para você</span><h3 id="coachT">Conheça a Clarinha</h3><p>É só falar ou escrever o que você precisa: ver a conta, pagar, resolver a internet ou saber da visita técnica.</p><p class="coach-cta">Toque no botão vermelho para começar.</p></div>
+            <svg class="coach-arrow" viewBox="0 0 120 110" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8 C 30 70, 70 92, 104 96"/><path d="M88 82 L105 96 L86 106"/></svg>
           </div>
           <div class="fabtip" id="fabtip" role="status"><span><b>Oi! Sou a Clarinha.</b>Toque no microfone e me diga o que precisa.</span><button type="button" data-act="tipClose" aria-label="Fechar dica" data-ic="x"></button></div>
           <button type="button" class="fab" data-act="toSimple" aria-label="Falar com a Clarinha: toque e diga o que precisa" title="Fale com a Clarinha"><span class="fi2" data-ic="mic"></span></button>
@@ -2088,6 +2110,13 @@ document.getElementById('nav').innerHTML=NAV.map(function(n,i){return n.length==
 document.getElementById('nav').addEventListener('click',function(ev){var b=ev.target.closest('button[data-n]');if(!b)return;closeSheet();NAV[+b.dataset.n][2]()});
 
 decorate();
+/* v24A · tour guiado */
+function openCoach(){if(S.screen!=='full'||$('#s-full').dataset.view!=='home')return;$('#s-full').classList.add('coaching');$('#coach').classList.add('on');setTimeout(function(){var x=$('.coach-x');if(x)x.focus()},80)}
+function closeCoach(){$('#s-full').classList.remove('coaching');$('#coach').classList.remove('on')}
+var _gf=goFull;goFull=function(t){var first=!S.coachSeen;if(first)S.tipSeen=true;_gf(t);if(first&&S.ftab==='inicio'){S.coachSeen=true;later(openCoach,450)}};
+var _ts=ACT.toSimple;ACT.toSimple=function(e){closeCoach();_ts(e)};
+ACT.coachClose=function(){closeCoach()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#coach').classList.contains('on'))closeCoach()});
 startLoading();
 })();
 </script>
