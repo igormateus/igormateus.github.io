@@ -11,7 +11,7 @@ if(/Macintosh/.test(ua)&&n.maxTouchPoints>1)m=true;
 try{if(matchMedia('(pointer:coarse) and (hover:none)').matches)m=true}catch(e){}
 if(/[?&]mobile=1/.test(location.search))m=true;if(/[?&]mobile=0/.test(location.search))m=false;
 if(m)document.documentElement.classList.add('is-mobile');})();</script>
-<title>Minha Claro · Clarinha · v24A tour guiado</title>
+<title>Minha Claro · Clarinha · v26A tour guiado + mudança de pacote</title>
 <style>
 :root{
   --red:#DA291C; --red-d:#B71F14; --red-50:#FDF1F0; --red-100:#FBE1DE;
@@ -813,6 +813,12 @@ html.is-mobile .composer,html.is-mobile .atabs{padding-bottom:calc(1.2em + env(s
 .coach-msg .coach-cta{font-weight:700;color:var(--red)}
 .coach-arrow{position:absolute;right:4.6em;bottom:8.2em;width:7.5em;height:7em;color:var(--red)}
 @media (prefers-reduced-motion:reduce){.coach{animation:none}#s-full.coaching .fab::before{animation:none}}
+.pk-steps{display:flex;gap:.35em;margin:0 .2em .9em}.pk-steps i{flex:1;height:.3em;border-radius:1em;background:var(--line)}.pk-steps i.on{background:var(--red)}
+.pk-cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:.5em;align-items:center;text-align:center;margin:.2em 0 .4em}
+.pk-cmp div{border:1.5px solid var(--line);border-radius:1em;padding:.7em .4em}.pk-cmp div.nw{border-color:var(--red);background:var(--red-50)}
+.pk-cmp small{display:block;font-size:.75em;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.pk-cmp b{display:block;font-size:1.05em;margin:.2em 0}.pk-cmp span{font-size:.88em}
+.pk-cmp .ic{width:1.4em;height:1.4em;color:var(--red)}
+.pk-tip{font-size:.86em;color:var(--ink-2);line-height:1.45;margin:.6em .2em 0;text-align:left}
 </style>
 </head>
 <body>
@@ -929,7 +935,7 @@ html.is-mobile .composer,html.is-mobile .atabs{padding-bottom:calc(1.2em + env(s
           </div>
           <div class="coach" id="coach" role="dialog" aria-modal="true" aria-labelledby="coachT">
             <button type="button" class="coach-x" data-act="coachClose" aria-label="Fechar e ver o app" data-ic="x"></button>
-            <div class="coach-msg"><span class="coach-tag">Novidade para você</span><h3 id="coachT">Conheça a Clarinha</h3><p>É só falar ou escrever o que você precisa: ver a conta, pagar, resolver a internet ou saber da visita técnica.</p><p class="coach-cta">Toque no botão vermelho para começar.</p></div>
+            <div class="coach-msg"><span class="coach-tag">Novidade para você</span><h3 id="coachT">Conheça a Clarinha</h3><p>É só falar ou escrever o que você precisa: ver a conta, pagar, mudar de pacote ou resolver a internet.</p><p class="coach-cta">Toque no botão vermelho para começar.</p></div>
             <svg class="coach-arrow" viewBox="0 0 120 110" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8 C 30 70, 70 92, 104 96"/><path d="M88 82 L105 96 L86 106"/></svg>
           </div>
           <div class="fabtip" id="fabtip" role="status"><span><b>Oi! Sou a Clarinha.</b>Toque no microfone e me diga o que precisa.</span><button type="button" data-act="tipClose" aria-label="Fechar dica" data-ic="x"></button></div>
@@ -1033,9 +1039,9 @@ var C={
 };
 var ORDER=['r1','m','r2','c'];
 var SUG={
- res:['Quanto está minha conta?','Minha internet está lenta','Quando o técnico vem?','Por que minha conta aumentou?','Meu Wi-Fi não chega no quarto','Quanto de internet ainda tenho?'],
- pos:['Quanto de internet ainda tenho?','Quanto está minha conta?','Por que minha conta aumentou?','Minha internet está lenta','Quero fazer uma recarga','Quero um plano com mais internet'],
- ctl:['Quero fazer uma recarga','Quanto de internet ainda tenho?','Quanto está minha conta?','Minha internet está lenta','Qual é o meu plano?']
+ res:['Quanto está minha conta?','Minha internet está lenta','Quero mudar meu pacote','Quando o técnico vem?','Por que minha conta aumentou?','Meu Wi-Fi não chega no quarto','Quanto de internet ainda tenho?'],
+ pos:['Quanto de internet ainda tenho?','Quanto está minha conta?','Quero mudar meu pacote','Por que minha conta aumentou?','Minha internet está lenta','Quero fazer uma recarga','Quero um plano com mais internet'],
+ ctl:['Quero fazer uma recarga','Quanto de internet ainda tenho?','Quero mudar meu pacote','Quanto está minha conta?','Minha internet está lenta','Qual é o meu plano?']
 };
 var S={c:null,mode:null,selC:null,selM:null,seq:0,screen:'loading',scale:1.12,reduce:false,pending:null,pay:{kind:null,method:'pix',amount:0},recVal:null,slot:null,lastIntent:null};
 
@@ -1163,6 +1169,7 @@ function norm(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f
 function detect(t){
   var n=norm(t),c=cur();
   if(/(mesh|extensor|repetidor)/.test(n))return 'wifi';
+  if(/((pacote|plano).{0,25}(mud|troc|alter|diminu|reduz|maior|menor|barat|outro))|((mud|troc|alter|diminu|reduz)\w*.{0,20}(pacote|plano))|pagar menos|plano mais barato/.test(n))return 'pacote';
   var nk=detectNav(n,c);if(nk){S.navKey=nk;return 'nav'}
   if(/(aument|subiu|mais car|mais alt|veio alt|diferenc|cobranc|nao reconhec|contest)/.test(n))return 'cobranca';
   if(/(recarg|recarreg|colocar credito|por credito|botar credito)/.test(n))return 'recarga';
@@ -1923,7 +1930,7 @@ function detectNav(n,c){
   if(/(historico|faturas anteriores|contas anteriores|mes passado|conta passada|ultimas faturas)/.test(n))return 'hist';
   if(/(segunda via|2a via|2 via|detalhe da fatura|detalhes da fatura|itens da fatura)/.test(n))return 'detfat';
   if(/(parcelament|parcelei)/.test(n))return 'parcel';
-  if(/(mudanc|mudar de endereco|mudei|novo endereco|trocar de endereco)/.test(n))return 'mudanca';
+  if(/(mudanc|mudar de endereco|mudei|novo endereco|trocar de endereco)/.test(n)&&!/(pacote|plano)/.test(n))return 'mudanca';
   if(/(roaming|viagem|exterior|outro pais|passaporte)/.test(n))return 'roaming';
   if(/(clube|beneficio|cinema|teatro|cashback|\bpontos\b|\brubi\b)/.test(n))return 'clube';
   if(/(youtube|netflix|globoplay|tiktok|apps selecionados|aplicativos? selecionad)/.test(n))return 'apps';
@@ -2110,13 +2117,44 @@ document.getElementById('nav').innerHTML=NAV.map(function(n,i){return n.length==
 document.getElementById('nav').addEventListener('click',function(ev){var b=ev.target.closest('button[data-n]');if(!b)return;closeSheet();NAV[+b.dataset.n][2]()});
 
 decorate();
-/* v24A · tour guiado */
+/* tour guiado */
 function openCoach(){if(S.screen!=='full'||$('#s-full').dataset.view!=='home')return;$('#s-full').classList.add('coaching');$('#coach').classList.add('on');setTimeout(function(){var x=$('.coach-x');if(x)x.focus()},80)}
 function closeCoach(){$('#s-full').classList.remove('coaching');$('#coach').classList.remove('on')}
 var _gf=goFull;goFull=function(t){var first=!S.coachSeen;if(first)S.tipSeen=true;_gf(t);if(first&&S.ftab==='inicio'){S.coachSeen=true;later(openCoach,450)}};
 var _ts=ACT.toSimple;ACT.toSimple=function(e){closeCoach();_ts(e)};
 ACT.coachClose=function(){closeCoach()};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#coach').classList.contains('on'))closeCoach()});
+/* jornada Mudança de pacote (valores simulados) */
+var PKG={
+ res:[{n:'Claro Fibra 350 Mega',d:-20,t:'Navegar, ver vídeos e redes sociais',k:'menos'},{n:'Claro Fibra 750 Mega',d:20,t:'Mais aparelhos ao mesmo tempo, sem travar',k:'mais',rec:true},{n:'Claro Fibra 1 Giga',d:50,t:'Casa cheia, jogos e TV em 4K',k:'mais'}],
+ pos:[{n:'Claro Pós 30 GB',d:-30,t:'Para quem usa mais o Wi-Fi de casa',k:'menos'},{n:'Claro Pós 100 GB',d:40,t:'O dobro de internet, mesmos benefícios',k:'mais',rec:true},{n:'Claro Pós 150 GB',d:70,t:'Internet de sobra o mês inteiro',k:'mais'}],
+ ctl:[{n:'Claro Controle 15 GB',d:-10,t:'Para quem usa pouco a internet do celular',k:'menos'},{n:'Claro Controle 35 GB',d:10,t:'Mais 10 GB todo mês, mesmo número',k:'mais',rec:true},{n:'Claro Controle 50 GB',d:25,t:'Internet de sobra o mês inteiro',k:'mais'}]
+};
+function pkgKind(c){return c.type==='res'?'res':(c.postpaid?'pos':'ctl')}
+function pkgSteps(n){return '<div class="pk-steps" aria-label="Etapa '+n+' de 3"><i class="on"></i><i class="'+(n>1?'on':'')+'"></i><i class="'+(n>2?'on':'')+'"></i></div>'}
+function pkgUse(c){if(c.type==='res')return 'Você usou <b>'+c.usage+'</b> este mês, com '+c.devices+' aparelhos conectados.';var p=Math.round(c.data.used/c.data.total*100);return 'Você já usou <b>'+p+'%</b> da internet deste mês ('+gb(c.data.used)+' de '+gb(c.data.total)+').'}
+H.pacote=function(c){S.pkg={why:null,sel:null};var base=planPrice(c);
+ return{say:'Vamos mudar seu pacote. Primeiro, o que você quer?',html:pkgSteps(1)+card('Seu pacote hoje','plan','<div class="big" style="font-size:1.3em">'+c.product+'</div>'+kv('Mensalidade',fmt(base))+'<p class="pk-tip">'+pkgUse(c)+'</p>')+
+  '<div class="sec-t">O que você quer?</div><div role="radiogroup" aria-label="Motivo da mudança">'+
+  opt('mais','pkgWhy',c.type==='res'?'Mais velocidade':'Mais internet','Ver pacotes maiores','arrowup')+
+  opt('menos','pkgWhy','Pagar menos','Ver pacotes mais em conta','coin')+'</div>'+acts(homeBtn())};
+};
+function pkgList(){var c=cur(),base=planPrice(c),L=PKG[pkgKind(c)].filter(function(p){return p.k===S.pkg.why});
+ var say=S.pkg.why==='mais'?'Separei <b>'+L.length+' opções</b> maiores que o seu pacote atual.':'Esta opção custa menos todo mês.';
+ if(S.pkg.why==='mais'&&c.type!=='res'&&c.data.used/c.data.total>=.85)say+=' Pelo seu uso, recomendo a primeira.';
+ render({say:say,html:pkgSteps(2)+'<div role="radiogroup" aria-label="Escolha o novo pacote">'+L.map(function(p){var i=PKG[pkgKind(c)].indexOf(p);return opt(String(i),'pkgPick',p.n+(p.rec?' · recomendado':''),p.t+'<br><b style="display:inline;color:var(--ink)">'+fmt(base+p.d)+'/mês</b> ('+(p.d>0?'+':'−')+fmt(Math.abs(p.d))+')','plan')}).join('')+'</div>'+
+  (S.pkg.why==='menos'&&c.type!=='res'?'<p class="pk-tip">Ao diminuir, a internet do novo pacote vale a partir do próximo ciclo. Você não perde o que já tem neste mês.</p>':'')+
+  acts(btn('Voltar','intent','ghost','data-i="pacote"'))});setLabel('Mudança de pacote · opções')}
+function pkgReview(){var c=cur(),base=planPrice(c),p=PKG[pkgKind(c)][S.pkg.sel],nv=base+p.d,when=c.type==='res'?'Imediata, sem visita técnica':(p.d>0?'Hoje, em até 2 horas':'No próximo ciclo ('+c.data.renew+')');
+ render({say:'Confira antes de confirmar:',html:pkgSteps(3)+'<div class="pk-cmp"><div><small>Hoje</small><b>'+c.product.replace('Claro ','')+'</b><span>'+fmt(base)+'</span></div>'+svg('right')+'<div class="nw"><small>Novo</small><b>'+p.n.replace('Claro ','')+'</b><span>'+fmt(nv)+'</span></div></div>'+
+  card('','plan',kv('Diferença por mês',(p.d>0?'+ ':'− ')+fmt(Math.abs(p.d)))+kv('Começa a valer',when)+kv('Na fatura',c.type==='res'||c.postpaid?'Proporcional na próxima fatura':'Cobrado na renovação')+kv('Multa','Sem multa'))+
+  acts(btn('Confirmar mudança','pkgGo'),btn('Escolher outro','pkgBack','ghost'))});setLabel('Mudança de pacote · revisão')}
+ACT.pkgWhy=function(e){selectIn(e);S.pkg.why=e.dataset.v;procView('Buscando pacotes para você…',pkgList,900)};
+ACT.pkgPick=function(e){selectIn(e);S.pkg.sel=+e.dataset.v;later(pkgReview,250)};
+ACT.pkgBack=function(){pkgList()};
+ACT.pkgGo=function(){var c=cur(),p=PKG[pkgKind(c)][S.pkg.sel],nv=planPrice(c)+p.d,old=c.product;
+ procView('Mudando seu pacote…',function(){success({title:'Pacote alterado!',sub:'Enviamos a confirmação por SMS e e-mail. Se mudar de ideia, você pode voltar ao pacote anterior em até 7 dias.',rows:[['Antes',old],['Agora',p.n],['Nova mensalidade',fmt(nv)],['Protocolo',proto('PC')]]})},1400)};
+PROC.pacote='Consultando seu pacote';PHRASE.pacote='Quero mudar meu pacote';SCREEN.pacote='Mudança de pacote';TITLES.pacote='Mudança de pacote';
 startLoading();
 })();
 </script>
